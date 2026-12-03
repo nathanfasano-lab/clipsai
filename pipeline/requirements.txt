@@ -1,0 +1,13 @@
+# The pipeline itself
+pyyaml>=6.0
+requests>=2.31
+numpy>=1.24
+
+# Download: install Nathan's yt-dlp fork (or `pip install yt-dlp`)
+#   pip install -e ../../yt-dlp
+yt-dlp
+
+# Transcription, clip finding and speaker reframing: the clipsai library in this repo
+#   pip install -e ..
+#   pip install "whisperx @ git+https://github.com/m-bain/whisperx.git"
+# System packages: ffmpeg (with libass, for burned-in captions) and libmagic
