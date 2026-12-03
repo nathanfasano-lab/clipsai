@@ -1,0 +1,106 @@
+# Copy to config.yaml and fill in. ${NAME} values come from environment variables.
+
+work_dir: ./clip-work          # downloads, transcripts, finished clips, state.json
+keep_downloads: false          # delete the long source video after clipping it
+# cookies_file: ./cookies.txt  # only if YouTube asks you to sign in (export from your browser)
+pyannote_token: ${HUGGINGFACE_TOKEN}   # only needed for reframe: speaker
+
+captions:
+  font: DejaVu Sans            # any font installed on the machine, e.g. "Montserrat ExtraBold"
+  font_size: 84
+  words_per_line: 3
+  margin_bottom: 520           # px from the bottom of the 1920px frame, clear of app buttons
+  highlight_color: "&H0000FFFF&"   # spoken word colour, ASS &HAABBGGRR& (this is yellow)
+
+postiz:
+  base_url: https://api.postiz.com     # self-hosted: your backend URL, e.g. https://postiz.example.com/api
+  api_key: ${POSTIZ_API_KEY}           # Postiz > Settings > Public API
+  # draft    = shows up in the Postiz calendar for you to approve (recommended to start)
+  # schedule = goes out at the channel's next free time slot
+  # now      = posts right away
+  post_type: draft
+  short_link: false
+  # Run `python -m clip_pipeline channels` to get the ids. Settings are passed to
+  # Postiz as-is, with {title}, {source_title}, {uploader}, {hashtags} filled in.
+  # Remove the channels you don't use.
+  channels:
+    - id: REPLACE_WITH_TIKTOK_ID
+      lines: [gta6, clipping_tips]
+      settings:
+        title: "{title}"
+        privacy_level: PUBLIC_TO_EVERYONE
+        duet: false
+        stitch: false
+        comment: true
+        autoAddMusic: "no"
+        brand_content_toggle: false
+        brand_organic_toggle: false
+        content_posting_method: DIRECT_POST
+      max_lengths: { title: 90 }
+    - id: REPLACE_WITH_YOUTUBE_ID
+      lines: [gta6, clipping_tips]
+      settings:
+        title: "{title} #shorts"
+        type: public
+        selfDeclaredMadeForKids: "no"
+      max_lengths: { title: 100 }
+    - id: REPLACE_WITH_INSTAGRAM_ID
+      lines: [gta6, clipping_tips]
+      settings:
+        post_type: post
+    - id: REPLACE_WITH_X_ID
+      lines: [gta6]
+      settings:
+        who_can_reply_post: everyone
+
+lines:
+  gta6:
+    # Gameplay and reaction videos: loud/replayed moments, full frame on a blurred background.
+    finder: moments
+    reframe: blur
+    clips_per_video: 3
+    min_duration: 12
+    max_duration: 40
+    target_duration: 25
+    max_videos_per_source: 3
+    max_video_minutes: 90
+    max_posts_per_run: 6
+    # Set to true once you've filled in `permission` for the sources you're allowed to clip.
+    only_permitted_sources: false
+    hype_words: ["gta", "cops", "wanted", "five stars", "ragdoll", "vice city"]
+    hashtags: [gta6, gtavi, gaming, funny, viral]
+    title_template: "{clip_text}"
+    credit_template: "🎥 {uploader} (full video on YouTube)"
+    post_template: "{title}\n\n{credit}\n\n{hashtags}"
+    sources:
+      - url: "ytsearch10:GTA 6 funny moments"
+        max_videos: 3
+      - url: "ytsearch10:GTA 6 best viral moments"
+        max_videos: 3
+      # Better: specific creators who run a clipping program or said yes.
+      # - url: https://www.youtube.com/@SOME_CREATOR/videos
+      #   permission: "clipping program, 2026-12"
+      #   max_videos: 2
+
+  clipping_tips:
+    # People explaining how to clip: ClipsAI's topic finder keeps each tip self-contained.
+    finder: transcript
+    reframe: center          # or speaker (face tracking, needs HUGGINGFACE_TOKEN)
+    clips_per_video: 3
+    min_duration: 20
+    max_duration: 60
+    target_duration: 40
+    max_videos_per_source: 2
+    max_video_minutes: 120
+    max_posts_per_run: 4
+    only_permitted_sources: false
+    hype_words: ["clip", "clipping", "views", "paid", "money", "editor", "hook", "algorithm"]
+    hashtags: [clipping, contentcreator, sidehustle, editing]
+    title_template: "{clip_text}"
+    credit_template: "🎙️ {uploader}"
+    post_template: "{title}\n\n{credit}\n\n{hashtags}"
+    sources:
+      - url: "ytsearch10:how to start clipping for creators"
+        max_videos: 2
+      - url: "ytsearch10:clipping tutorial make money with clips"
+        max_videos: 2
